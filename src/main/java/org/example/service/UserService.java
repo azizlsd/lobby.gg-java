@@ -1,8 +1,5 @@
 package org.example.service;
 
-import org.example.database.MySqlConnection;
-import org.example.model.User;
-
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -17,30 +14,39 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.example.database.MyConnection;
+import org.example.model.User;
+
 public class UserService {
+    private Connection connection;
+
+    public UserService() {
+        this.connection = MyConnection.getInstance().getConnection();
+    }
+
     private static final String SELECT_ALL_SQL = """
-            SELECT id, username, email, password, bio, role, nom, telephone, datenaissance, created_at, photo_url
+            SELECT id, username, email, password, bio, role, nom, prenom, telephone, datenaissance, created_at, image
             FROM user
             ORDER BY id DESC
             """;
     private static final String SELECT_BY_EMAIL_SQL = """
-            SELECT id, username, email, password, bio, role, nom, telephone, datenaissance, created_at, photo_url
+            SELECT id, username, email, password, bio, role, nom, prenom, telephone, datenaissance, created_at, image
             FROM user
             WHERE email = ?
             LIMIT 1
             """;
     private static final String SELECT_BY_USERNAME_SQL = """
-            SELECT id, username, email, password, bio, role, nom, telephone, datenaissance, created_at, photo_url
+            SELECT id, username, email, password, bio, role, nom, prenom, telephone, datenaissance, created_at, image
             FROM user
             WHERE username = ?
             LIMIT 1
             """;
     private static final String INSERT_SQL = """
-            INSERT INTO user (username, email, password, bio, role, nom, telephone, datenaissance, created_at, photo_url)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO user (username, email, password, bio, role, nom, prenom, telephone, datenaissance, created_at, image)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
     private static final String UPDATE_USER_SQL = """
-            UPDATE user SET username = ?, email = ?, password = ?, bio = ?, role = ?, nom = ?, telephone = ?, datenaissance = ?, photo_url = ?
+            UPDATE user SET username = ?, email = ?, password = ?, bio = ?, role = ?, nom = ?, prenom = ?, telephone = ?, datenaissance = ?, image = ?
             WHERE id = ?
             """;
     private static final String DELETE_USER_SQL = "DELETE FROM user WHERE id = ?";
@@ -48,17 +54,10 @@ public class UserService {
     public Map<String, Integer> getGlobalStats() {
         Map<String, Integer> stats = new LinkedHashMap<>();
         
-        try (Connection connection = MySqlConnection.getConnection()) {
-            // Nombre d'utilisateurs
-            stats.put("Utilisateurs", getCount(connection, "user"));
-            
-            // On tente de recuperer les reservations et articles si les tables existent
-            stats.put("Reservations", getCount(connection, "reservation"));
-            stats.put("Articles", getCount(connection, "article"));
-            
-        } catch (SQLException e) {
-            System.err.println("Erreur lors de la recuperation des statistiques : " + e.getMessage());
-        }
+        // On utilise la connexion du singleton
+        stats.put("Utilisateurs", getCount(connection, "user"));
+        stats.put("Reservations", getCount(connection, "reservation"));
+        stats.put("Articles", getCount(connection, "article"));
         
         return stats;
     }
@@ -80,8 +79,7 @@ public class UserService {
     public List<User> getAllUsers() {
         List<User> users = new ArrayList<>();
 
-        try (Connection connection = MySqlConnection.getConnection();
-             PreparedStatement preparedStatement = connection.prepareStatement(SELECT_ALL_SQL);
+        try (PreparedStatement preparedStatement = connection.prepareStatement(SELECT_ALL_SQL);
              ResultSet resultSet = preparedStatement.executeQuery()) {
 
             while (resultSet.next()) {
@@ -103,8 +101,7 @@ public class UserService {
     }
 
     private Optional<User> findOneByValue(String sql, String value) {
-        try (Connection connection = MySqlConnection.getConnection();
-             PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
+        try (PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
 
             preparedStatement.setString(1, value);
 
@@ -121,8 +118,7 @@ public class UserService {
     }
 
     public boolean addUser(User user) {
-        try (Connection connection = MySqlConnection.getConnection();
-             PreparedStatement preparedStatement = connection.prepareStatement(INSERT_SQL)) {
+        try (PreparedStatement preparedStatement = connection.prepareStatement(INSERT_SQL)) {
 
             preparedStatement.setString(1, user.getUsername());
             preparedStatement.setString(2, user.getEmail());
@@ -130,17 +126,18 @@ public class UserService {
             preparedStatement.setString(4, user.getBio());
             preparedStatement.setString(5, user.getRole());
             preparedStatement.setString(6, user.getNom());
-            preparedStatement.setString(7, user.getTelephone());
+            preparedStatement.setString(7, user.getPrenom());
+            preparedStatement.setString(8, user.getTelephone());
 
             if (user.getDateNaissance() != null) {
-                preparedStatement.setDate(8, Date.valueOf(user.getDateNaissance()));
+                preparedStatement.setDate(9, Date.valueOf(user.getDateNaissance()));
             } else {
-                preparedStatement.setDate(8, null);
+                preparedStatement.setDate(9, null);
             }
 
             LocalDateTime createdAt = user.getCreatedAt() != null ? user.getCreatedAt() : LocalDateTime.now();
-            preparedStatement.setTimestamp(9, Timestamp.valueOf(createdAt));
-            preparedStatement.setString(10, user.getPhotoUrl());
+            preparedStatement.setTimestamp(10, Timestamp.valueOf(createdAt));
+            preparedStatement.setString(11, user.getPhotoUrl());
 
             return preparedStatement.executeUpdate() > 0;
         } catch (SQLException e) {
@@ -150,18 +147,18 @@ public class UserService {
     }
 
     public boolean updateUser(User user) {
-        try (Connection connection = MySqlConnection.getConnection();
-             PreparedStatement preparedStatement = connection.prepareStatement(UPDATE_USER_SQL)) {
+        try (PreparedStatement preparedStatement = connection.prepareStatement(UPDATE_USER_SQL)) {
             preparedStatement.setString(1, user.getUsername());
             preparedStatement.setString(2, user.getEmail());
             preparedStatement.setString(3, user.getPasswordHash());
             preparedStatement.setString(4, user.getBio());
             preparedStatement.setString(5, user.getRole());
             preparedStatement.setString(6, user.getNom());
-            preparedStatement.setString(7, user.getTelephone());
-            preparedStatement.setDate(8, user.getDateNaissance() != null ? Date.valueOf(user.getDateNaissance()) : null);
-            preparedStatement.setString(9, user.getPhotoUrl());
-            preparedStatement.setInt(10, user.getId());
+            preparedStatement.setString(7, user.getPrenom());
+            preparedStatement.setString(8, user.getTelephone());
+            preparedStatement.setDate(9, user.getDateNaissance() != null ? Date.valueOf(user.getDateNaissance()) : null);
+            preparedStatement.setString(10, user.getPhotoUrl());
+            preparedStatement.setInt(11, user.getId());
             return preparedStatement.executeUpdate() > 0;
         } catch (SQLException e) {
             System.err.println("Erreur lors de la mise a jour : " + e.getMessage());
@@ -175,8 +172,7 @@ public class UserService {
     }
 
     public boolean deleteUser(int userId) {
-        try (Connection connection = MySqlConnection.getConnection();
-             PreparedStatement preparedStatement = connection.prepareStatement(DELETE_USER_SQL)) {
+        try (PreparedStatement preparedStatement = connection.prepareStatement(DELETE_USER_SQL)) {
             preparedStatement.setInt(1, userId);
             return preparedStatement.executeUpdate() > 0;
         } catch (SQLException e) {
@@ -207,6 +203,7 @@ public class UserService {
 
     public User buildNewUser(
             String nom,
+            String prenom,
             String username,
             String email,
             String plainPassword,
@@ -217,6 +214,7 @@ public class UserService {
     ) {
         User user = new User();
         user.setNom(nom);
+        user.setPrenom(prenom);
         user.setUsername(username);
         user.setEmail(email);
         user.setPasswordHash(PasswordUtils.hashPassword(plainPassword));
@@ -237,6 +235,7 @@ public class UserService {
         user.setBio(resultSet.getString("bio"));
         user.setRole(resultSet.getString("role"));
         user.setNom(resultSet.getString("nom"));
+        user.setPrenom(resultSet.getString("prenom"));
         user.setTelephone(resultSet.getString("telephone"));
 
         Date birthDate = resultSet.getDate("datenaissance");
@@ -249,7 +248,7 @@ public class UserService {
             user.setCreatedAt(createdAt.toLocalDateTime());
         }
 
-        user.setPhotoUrl(resultSet.getString("photo_url"));
+        user.setPhotoUrl(resultSet.getString("image"));
 
         return user;
     }

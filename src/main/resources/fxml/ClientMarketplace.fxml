@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1" 
+      fx:controller="org.example.controller.ClientMarketplaceController"
+      spacing="20" styleClass="content-area"
+      stylesheets="@../styles/style.css">
+    
+    <VBox spacing="15" style="-fx-padding: 15;">
+        <HBox alignment="CENTER_LEFT" spacing="10">
+            <VBox>
+                <Label text="Ma Boutique" styleClass="header-title" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #6c5ce7;"/>
+                <Label text="Gérez vos produits en vente sur la plateforme" style="-fx-text-fill: #636e72;"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS" />
+            <Button text="Mettre en vente un produit" onAction="#handleAddProduit" 
+                    style="-fx-background-color: #6c5ce7; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10 20; -fx-background-radius: 5;"/>
+            <Button text="Actualiser" onAction="#loadMyProducts" style="-fx-padding: 10 15;"/>
+        </HBox>
+
+        <TableView fx:id="produitTable" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="prodIdCol" text="ID" prefWidth="40"/>
+                <TableColumn fx:id="prodNomCol" text="Produit" prefWidth="150"/>
+                <TableColumn fx:id="prodDescCol" text="Description" prefWidth="250"/>
+                <TableColumn fx:id="prodPrixCol" text="Prix (TND)" prefWidth="100"/>
+                <TableColumn fx:id="prodStockCol" text="Stock" prefWidth="80"/>
+                <TableColumn fx:id="prodCategorieCol" text="Catégorie" prefWidth="120"/>
+                <TableColumn fx:id="prodActionsCol" text="Actions" prefWidth="180"/>
+            </columns>
+            <placeholder>
+                <Label text="Vous n'avez aucun produit en vente actuellement." style="-fx-text-fill: #b2bec3;"/>
+            </placeholder>
+        </TableView>
+    </VBox>
+</VBox>

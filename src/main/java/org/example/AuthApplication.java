@@ -1,54 +1,59 @@
 package org.example;
 
+import java.io.File;
+import java.io.IOException;
+import java.time.LocalDate;
+import java.time.Period;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.regex.Pattern;
+
+import org.example.controller.AdminDashboardController;
+import org.example.database.MySqlConnection;
+import org.example.model.Comment;
+import org.example.model.Gold;
+import org.example.model.GoldOperation;
+import org.example.model.Post;
+import org.example.model.User;
+import org.example.service.BlogService;
+import org.example.service.GoldOperationService;
+import org.example.service.GoldService;
+import org.example.service.PasswordUtils;
+import org.example.service.UserService;
+
 import javafx.application.Application;
+import javafx.beans.binding.Bindings;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextInputDialog;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.stage.Stage;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.beans.binding.Bindings;
-import javafx.beans.property.BooleanProperty;
-import javafx.beans.property.SimpleBooleanProperty;
-import org.example.controller.AdminDashboardController;
-import org.example.database.MySqlConnection;
-import org.example.model.Gold;
-import org.example.model.GoldOperation;
-import org.example.model.User;
-import org.example.service.GoldOperationService;
-import org.example.service.GoldService;
-import org.example.service.PasswordUtils;
-import org.example.service.UserService;
-
-import java.io.File;
-import java.io.IOException;
-import java.time.LocalDate;
-import java.time.Period;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.Optional;
-import java.util.regex.Pattern;
 import javafx.stage.FileChooser;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
+import javafx.stage.Stage;
 
 public class AuthApplication extends Application {
     private static final String LOGIN = "LOGIN";
@@ -57,6 +62,7 @@ public class AuthApplication extends Application {
     private final UserService userService = new UserService();
     private final GoldService goldService = new GoldService();
     private final GoldOperationService goldOpService = new GoldOperationService();
+    private final BlogService blogService = new BlogService();
     private final Map<String, Button> navigationButtons = new LinkedHashMap<>();
 
     private Scene scene;
@@ -73,6 +79,7 @@ public class AuthApplication extends Application {
     private Label loginMessageLabel;
 
     private TextField signupNameField;
+    private TextField signupPrenomField;
     private TextField signupUsernameField;
     private TextField signupEmailField;
     private TextField signupTelephoneField;
@@ -253,7 +260,8 @@ public class AuthApplication extends Application {
     }
 
     private Node createSignupForm() {
-        signupNameField = createTextField("Nom complet");
+        signupNameField = createTextField("Nom");
+        signupPrenomField = createTextField("Prénom");
         signupUsernameField = createTextField("Username");
         signupEmailField = createTextField("Adresse email");
         signupTelephoneField = createTextField("Telephone");
@@ -282,6 +290,7 @@ public class AuthApplication extends Application {
         signupButton.disableProperty().bind(
                 Bindings.createBooleanBinding(
                         () -> signupNameField.getText().trim().isEmpty() ||
+                                signupPrenomField.getText().trim().isEmpty() ||
                                 signupUsernameField.getText().trim().isEmpty() ||
                                 signupEmailField.getText().trim().isEmpty() ||
                                 signupPasswordField.getText().isEmpty() ||
@@ -289,6 +298,7 @@ public class AuthApplication extends Application {
                                 signupDateNaissancePicker.getValue() == null ||
                                 signupRoleComboBox.getValue() == null,
                         signupNameField.textProperty(),
+                        signupPrenomField.textProperty(),
                         signupUsernameField.textProperty(),
                         signupEmailField.textProperty(),
                         signupPasswordField.textProperty(),
@@ -321,6 +331,7 @@ public class AuthApplication extends Application {
         VBox form = new VBox(14,
                 createSectionLabel("Sign Up"),
                 signupNameField,
+                signupPrenomField,
                 signupUsernameField,
                 signupEmailField,
                 signupTelephoneField,
@@ -429,10 +440,11 @@ public class AuthApplication extends Application {
     }
 
     private void handleSignup() {
-        clearErrors(signupNameField, signupUsernameField, signupEmailField, signupPasswordField, signupConfirmPasswordField);
+        clearErrors(signupNameField, signupPrenomField, signupUsernameField, signupEmailField, signupPasswordField, signupConfirmPasswordField);
         updateMessage(signupMessageLabel, "", false);
 
         String fullName = signupNameField.getText().trim();
+        String prenom = signupPrenomField.getText().trim();
         String username = signupUsernameField.getText().trim();
         String email = signupEmailField.getText().trim();
         String telephone = signupTelephoneField.getText().trim();
@@ -442,7 +454,7 @@ public class AuthApplication extends Application {
         String password = signupPasswordField.getText();
         String confirmPassword = signupConfirmPasswordField.getText();
 
-        if (fullName.isBlank() || username.isBlank() || email.isBlank() || role == null || role.isBlank()
+        if (fullName.isBlank() || prenom.isBlank() || username.isBlank() || email.isBlank() || role == null || role.isBlank()
                 || dateNaissance == null || password.isBlank() || confirmPassword.isBlank()) {
             updateMessage(signupMessageLabel, "Remplis tous les champs obligatoires.", false);
             return;
@@ -485,6 +497,7 @@ public class AuthApplication extends Application {
 
         User newUser = userService.buildNewUser(
                 fullName,
+                prenom,
                 username,
                 email,
                 password,
@@ -641,21 +654,16 @@ public class AuthApplication extends Application {
                     createProfileForm()
             };
             case "Marketplace" -> new Node[]{
-                    createHeroCard("Achat de Gold", "Rechargez votre compte Gold en toute sécurité."),
-                    createGoldRechargeView()
+                    createHeroCard("Marketplace desktop", "Gérez vos produits, stock et commandes."),
+                    createMarketplaceView()
             };
             case "GoldSpace" -> new Node[]{
                     createHeroCard("Mon Espace Gold", "Gérez votre solde et vos transactions récentes."),
                     createGoldSpaceView()
             };
             case "Sponsoring" -> new Node[]{
-                    createHeroCard("Espace Sponsoring",
-                            "Cette section est prete pour afficher les sponsors, contrats et actions marketing lies a ton projet."),
-                    createMetricsRow(
-                            createMetricCard("Etat", "Pret", "Navigation JavaFX operationnelle"),
-                            createMetricCard("Base", "first_project", "Connexion JDBC reutilisable"),
-                            createMetricCard("Suite", "CRUD sponsoring", "A brancher ensuite")
-                    )
+                    createHeroCard("Espace Sponsoring", "Gérez vos offres de sponsoring et vos candidatures."),
+                    createSponsoringView()
             };
             case "Tournoit" -> new Node[]{
                     createHeroCard("Gestion Tournoit",
@@ -667,13 +675,8 @@ public class AuthApplication extends Application {
                     )
             };
             case "Bloging" -> new Node[]{
-                    createHeroCard("Bloging",
-                            "Ici tu pourras brancher les posts, commentaires et reactions du projet web dans une interface desktop."),
-                    createMetricsRow(
-                            createMetricCard("Posts", "Disponibles", "Table post detectee"),
-                            createMetricCard("Commentaires", "Disponibles", "Tables comment et comment_reaction"),
-                            createMetricCard("Action", "Prochaine etape", "Afficher une vraie liste")
-                    )
+                    createHeroCard("Bloging", "Postez vos actualités, commentez et likez les posts de la communauté."),
+                    createBlogingView()
             };
             default -> new Node[]{
                     createHeroCard("Bienvenue " + currentUser.getDisplayName(),
@@ -948,6 +951,267 @@ public class AuthApplication extends Application {
         VBox mainBox = new VBox(20, soldeLabel, rechargeBox, histLabel, scrollHistory);
         mainBox.setPadding(new Insets(20));
         return mainBox;
+    }
+
+    private VBox createBlogingView() {
+        VBox mainBox = new VBox(20);
+        mainBox.setPadding(new Insets(20));
+
+        // --- Zone d'ajout de post ---
+        VBox addPostBox = new VBox(10);
+        addPostBox.setPadding(new Insets(15));
+        addPostBox.setStyle("-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #dee2e6; -fx-border-radius: 10;");
+
+        Label addTitle = new Label("Nouveau Post");
+        addTitle.setStyle("-fx-font-weight: bold; -fx-font-size: 16px;");
+
+        TextField titleField = new TextField();
+        titleField.setPromptText("Titre de votre post");
+        titleField.getStyleClass().add("input-field");
+
+        TextArea contentArea = new TextArea();
+        contentArea.setPromptText("De quoi voulez-vous parler ?");
+        contentArea.setPrefRowCount(3);
+        contentArea.getStyleClass().add("input-field");
+
+        Button postBtn = new Button("Publier");
+        postBtn.getStyleClass().add("primary-button");
+        postBtn.setMaxWidth(Double.MAX_VALUE);
+        postBtn.setOnAction(e -> {
+            String title = titleField.getText().trim();
+            String content = contentArea.getText().trim();
+
+            if (title.length() < 5) {
+                new Alert(Alert.AlertType.WARNING, "Le titre doit faire au moins 5 caractères.").show();
+                return;
+            }
+            if (content.length() < 10) {
+                new Alert(Alert.AlertType.WARNING, "Le contenu doit faire au moins 10 caractères.").show();
+                return;
+            }
+
+            Post p = new Post();
+            p.setIdUtilisateur(currentUser.getId());
+            p.setTitre(title);
+            p.setContenu(content);
+            if (blogService.addPost(p)) {
+                titleField.clear();
+                contentArea.clear();
+                showSection("Bloging");
+            } else {
+                new Alert(Alert.AlertType.ERROR, "Erreur lors de la publication du post. Vérifiez votre connexion.").show();
+            }
+        });
+
+        addPostBox.getChildren().addAll(addTitle, titleField, contentArea, postBtn);
+
+        // --- Liste des posts ---
+        VBox postsList = new VBox(15);
+        List<Post> allPosts = blogService.getAllPosts();
+
+        if (allPosts.isEmpty()) {
+            Label noPosts = new Label("Aucun post pour le moment. Soyez le premier à publier !");
+            noPosts.setStyle("-fx-text-fill: #7f8c8d; -fx-font-style: italic;");
+            postsList.getChildren().add(noPosts);
+        }
+
+        for (Post p : allPosts) {
+            VBox postCard = new VBox(10);
+            postCard.setPadding(new Insets(15));
+            postCard.setStyle("-fx-background-color: white; -fx-background-radius: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 0);");
+
+            HBox postHeader = new HBox(10);
+            postHeader.setAlignment(Pos.CENTER_LEFT);
+            Label authorLabel = new Label(p.getNomAuteur() != null ? p.getNomAuteur() : "Anonyme");
+            authorLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: #1a2a44;");
+            Label dateLabel = new Label(" • " + (p.getDateCreation() != null ? p.getDateCreation().toString().replace("T", " ") : "Date inconnue"));
+            dateLabel.setStyle("-fx-text-fill: #7f8c8d; -fx-font-size: 12px;");
+            
+            Region spacer = new Region();
+            HBox.setHgrow(spacer, Priority.ALWAYS);
+            
+            postHeader.getChildren().addAll(authorLabel, dateLabel, spacer);
+
+            // Menu d'actions si c'est notre post
+            if (p.getIdUtilisateur() == currentUser.getId()) {
+                Button editBtn = new Button("✎");
+                editBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #3498db; -fx-cursor: hand; -fx-font-size: 14px;");
+                editBtn.setOnAction(e -> showEditPostDialog(p));
+
+                Button deleteBtn = new Button("🗑");
+                deleteBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #e74c3c; -fx-cursor: hand; -fx-font-size: 14px;");
+                deleteBtn.setOnAction(e -> {
+                    Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "Supprimer ce post ?", ButtonType.YES, ButtonType.NO);
+                    alert.showAndWait().ifPresent(res -> {
+                        if (res == ButtonType.YES) {
+                            if (blogService.deletePost(p.getId(), currentUser.getId())) {
+                                showSection("Bloging");
+                            } else {
+                                new Alert(Alert.AlertType.ERROR, "Erreur lors de la suppression du post (contraintes SQL).").show();
+                            }
+                        }
+                    });
+                });
+                postHeader.getChildren().addAll(editBtn, deleteBtn);
+            }
+
+            Label postTitre = new Label(p.getTitre());
+            postTitre.setStyle("-fx-font-weight: bold; -fx-font-size: 16px; -fx-text-fill: #2c3e50;");
+            
+            Label postContenu = new Label(p.getContenu());
+            postContenu.setWrapText(true);
+            postContenu.setStyle("-fx-font-size: 14px; -fx-text-fill: #34495e;");
+
+            // --- Likes ---
+            int likes = blogService.getLikeCount(p.getId());
+            Button likeBtn = new Button("❤ " + likes + " Likes");
+            likeBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #e74c3c; -fx-font-weight: bold; -fx-cursor: hand;");
+            likeBtn.setOnAction(e -> {
+                if (blogService.toggleLike(p.getId(), currentUser.getId())) showSection("Bloging");
+            });
+
+            // --- Commentaires ---
+            VBox commentsBox = new VBox(8);
+            commentsBox.setStyle("-fx-background-color: #f8f9fa; -fx-padding: 12; -fx-background-radius: 8;");
+            
+            List<Comment> comments = blogService.getCommentsByPost(p.getId());
+            if (comments.isEmpty()) {
+                Label noComments = new Label("Aucun commentaire.");
+                noComments.setStyle("-fx-text-fill: #95a5a6; -fx-font-size: 11px;");
+                commentsBox.getChildren().add(noComments);
+            } else {
+                for (Comment c : comments) {
+                    VBox cItem = new VBox(2);
+                    HBox cHeader = new HBox(5);
+                    Label cAuthor = new Label(c.getNomAuteur());
+                    cAuthor.setStyle("-fx-font-weight: bold; -fx-font-size: 12px;");
+                    
+                    Region cSpacer = new Region();
+                    HBox.setHgrow(cSpacer, Priority.ALWAYS);
+                    
+                    cHeader.getChildren().addAll(cAuthor, cSpacer);
+
+                    if (c.getIdUtilisateur() == currentUser.getId()) {
+                        Button editC = new Button("✎");
+                        editC.setStyle("-fx-background-color: transparent; -fx-text-fill: #3498db; -fx-padding: 0 5 0 0; -fx-font-weight: bold; -fx-cursor: hand;");
+                        editC.setOnAction(e -> showEditCommentDialog(c));
+
+                        Button delC = new Button("×");
+                        delC.setStyle("-fx-background-color: transparent; -fx-text-fill: #e74c3c; -fx-padding: 0; -fx-font-weight: bold; -fx-cursor: hand;");
+                        delC.setOnAction(e -> {
+                            if (blogService.deleteComment(c.getId(), currentUser.getId())) showSection("Bloging");
+                        });
+                        cHeader.getChildren().addAll(editC, delC);
+                    }
+
+                    Label cText = new Label(c.getContenu());
+                    cText.setWrapText(true);
+                    cText.setStyle("-fx-font-size: 12px; -fx-text-fill: #2c3e50;");
+                    
+                    cItem.getChildren().addAll(cHeader, cText);
+                    commentsBox.getChildren().add(cItem);
+                }
+            }
+
+            TextField addCommentField = new TextField();
+            addCommentField.setPromptText("Ajouter un commentaire...");
+            addCommentField.getStyleClass().add("input-field");
+            addCommentField.setStyle("-fx-font-size: 12px; -fx-background-radius: 20;");
+            addCommentField.setOnAction(e -> {
+                if (addCommentField.getText().isBlank()) return;
+                Comment c = new Comment();
+                c.setIdPost(p.getId());
+                c.setIdUtilisateur(currentUser.getId());
+                c.setContenu(addCommentField.getText());
+                if (blogService.addComment(c)) {
+                    showSection("Bloging");
+                } else {
+                    new Alert(Alert.AlertType.ERROR, "Impossible de publier le commentaire. Vérifiez la structure de la table 'comment'.").show();
+                }
+            });
+
+            postCard.getChildren().addAll(postHeader, postTitre, postContenu, likeBtn, commentsBox, addCommentField);
+            postsList.getChildren().add(postCard);
+        }
+
+        mainBox.getChildren().addAll(addPostBox, new Label("Actualités de la communauté"), postsList);
+        return mainBox;
+    }
+
+    private void showEditPostDialog(Post p) {
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setTitle("Modifier le post");
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        VBox content = new VBox(10);
+        TextField title = new TextField(p.getTitre());
+        TextArea text = new TextArea(p.getContenu());
+        content.getChildren().addAll(new Label("Titre:"), title, new Label("Contenu:"), text);
+        dialog.getDialogPane().setContent(content);
+
+        dialog.showAndWait().ifPresent(response -> {
+            if (response == ButtonType.OK) {
+                String newTitle = title.getText().trim();
+                String newContent = text.getText().trim();
+
+                if (newTitle.length() < 5 || newContent.length() < 10) {
+                    new Alert(Alert.AlertType.ERROR, "Modification refusée : titre (min 5) ou contenu (min 10) trop court.").show();
+                    return;
+                }
+
+                p.setTitre(newTitle);
+                p.setContenu(newContent);
+                if (blogService.updatePost(p)) showSection("Bloging");
+            }
+        });
+    }
+
+    private void showEditCommentDialog(Comment c) {
+        TextInputDialog dialog = new TextInputDialog(c.getContenu());
+        dialog.setTitle("Modifier le commentaire");
+        dialog.setHeaderText("Mettre à jour votre commentaire");
+        dialog.setContentText("Contenu :");
+
+        dialog.showAndWait().ifPresent(newContent -> {
+            if (!newContent.trim().isEmpty() && !newContent.equals(c.getContenu())) {
+                if (blogService.updateComment(c.getId(), newContent.trim(), currentUser.getId())) {
+                    showSection("Bloging");
+                }
+            }
+        });
+    }
+
+    private Node createMarketplaceView() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/ClientMarketplace.fxml"));
+            Node view = loader.load();
+            org.example.controller.ClientMarketplaceController controller = loader.getController();
+            controller.setUser(currentUser);
+            return view;
+        } catch (IOException e) {
+            e.printStackTrace();
+            return new Label("Erreur lors du chargement de la Marketplace : " + e.getMessage());
+        }
+    }
+
+    private Node createSponsoringView() {
+        try {
+            String fxmlPath = "sponsor".equals(currentUser.getRole()) ? "/fxml/SponsorOffers.fxml" : "/fxml/ClientSponsorship.fxml";
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+            Node view = loader.load();
+            
+            if ("sponsor".equals(currentUser.getRole())) {
+                org.example.controller.SponsorOffersController controller = loader.getController();
+                controller.setCurrentUser(currentUser);
+            } else {
+                org.example.controller.ClientSponsorshipController controller = loader.getController();
+                controller.setCurrentUser(currentUser);
+            }
+            return view;
+        } catch (IOException e) {
+            e.printStackTrace();
+            return new Label("Erreur lors du chargement du Sponsoring : " + e.getMessage());
+        }
     }
 
     private VBox createHeroCard(String title, String description) {

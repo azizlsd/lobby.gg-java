@@ -11,6 +11,7 @@ public class User {
     private String bio;
     private String role;
     private String nom;
+    private String prenom;
     private String telephone;
     private LocalDate dateNaissance;
     private LocalDateTime createdAt;
@@ -19,21 +20,23 @@ public class User {
     public User() {
     }
 
-    public User(int id, String username, String email, String passwordHash, String role, String nom) {
+    public User(int id, String username, String email, String passwordHash, String role, String nom, String prenom) {
         this.id = id;
         this.username = username;
         this.email = email;
         this.passwordHash = passwordHash;
         this.role = role;
         this.nom = nom;
+        this.prenom = prenom;
     }
 
-    public User(String username, String email, String passwordHash, String role, String nom) {
+    public User(String username, String email, String passwordHash, String role, String nom, String prenom) {
         this.username = username;
         this.email = email;
         this.passwordHash = passwordHash;
         this.role = role;
         this.nom = nom;
+        this.prenom = prenom;
     }
 
     public int getId() {
@@ -92,6 +95,14 @@ public class User {
         this.nom = nom;
     }
 
+    public String getPrenom() {
+        return prenom;
+    }
+
+    public void setPrenom(String prenom) {
+        this.prenom = prenom;
+    }
+
     public String getTelephone() {
         return telephone;
     }
@@ -125,12 +136,9 @@ public class User {
     }
 
     public String getDisplayName() {
-        if (nom != null && !nom.isBlank()) {
-            return nom;
+        if (nom != null && prenom != null) {
+            return prenom + " " + nom;
         }
-        if (username != null && !username.isBlank()) {
-            return username;
-        }
-        return email;
+        return username;
     }
 }

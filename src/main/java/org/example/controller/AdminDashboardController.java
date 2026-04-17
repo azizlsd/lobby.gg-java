@@ -21,7 +21,7 @@ public class AdminDashboardController {
     @FXML private Label articlesCountLabel;
     @FXML private StackPane contentStack;
     @FXML private ScrollPane statsView;
-    @FXML private Button statsBtn, userBtn, goldBtn;
+    @FXML private Button statsBtn, userBtn, goldBtn, marketBtn, blogBtn, sponsorBtn;
 
     private final UserService userService = new UserService();
     private AuthApplication mainApp;
@@ -60,6 +60,21 @@ public class AdminDashboardController {
         loadView("/fxml/GoldManagement.fxml", goldBtn);
     }
 
+    @FXML
+    private void showMarketplaceManagement() {
+        loadView("/fxml/MarketplaceManagement.fxml", marketBtn);
+    }
+
+    @FXML
+    private void showBlogManagement() {
+        loadView("/fxml/BlogManagement.fxml", blogBtn);
+    }
+
+    @FXML
+    private void showSponsorManagement() {
+        loadView("/fxml/SponsorManagement.fxml", sponsorBtn);
+    }
+
     private void loadView(String fxmlPath, Button activeBtn) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
@@ -77,6 +92,9 @@ public class AdminDashboardController {
         statsBtn.getStyleClass().remove("active");
         userBtn.getStyleClass().remove("active");
         goldBtn.getStyleClass().remove("active");
+        if (marketBtn != null) marketBtn.getStyleClass().remove("active");
+        if (blogBtn != null) blogBtn.getStyleClass().remove("active");
+        if (sponsorBtn != null) sponsorBtn.getStyleClass().remove("active");
         activeBtn.getStyleClass().add("active");
     }
 

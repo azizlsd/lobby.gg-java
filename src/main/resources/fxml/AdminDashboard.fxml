@@ -22,6 +22,9 @@
             
             <Button text="Tableau de bord" onAction="#showStats" styleClass="nav-button, active" fx:id="statsBtn"/>
             <Button text="Gestion Utilisateurs" onAction="#showUserManagement" styleClass="nav-button" fx:id="userBtn"/>
+            <Button text="Gestion Blog" onAction="#showBlogManagement" styleClass="nav-button" fx:id="blogBtn"/>
+            <Button text="Gestion Marketplace" onAction="#showMarketplaceManagement" styleClass="nav-button" fx:id="marketBtn"/>
+            <Button text="Gestion Sponsor" onAction="#showSponsorManagement" styleClass="nav-button" fx:id="sponsorBtn"/>
             <Button text="Gestion Golds" onAction="#showGoldManagement" styleClass="nav-button" fx:id="goldBtn"/>
             <Button text="Paramètres" styleClass="nav-button"/>
             

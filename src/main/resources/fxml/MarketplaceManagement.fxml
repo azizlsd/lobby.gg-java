@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1" 
+      fx:controller="org.example.controller.MarketplaceManagementController"
+      spacing="20" styleClass="content-area"
+      stylesheets="@../styles/style.css">
+    
+    <TabPane VBox.vgrow="ALWAYS" tabClosingPolicy="UNAVAILABLE">
+        <tabs>
+            <!-- Onglet Produits -->
+            <Tab text="Produits">
+                <VBox spacing="15" style="-fx-padding: 15;">
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Label text="Gestion des Produits" styleClass="header-title" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+                        <Region HBox.hgrow="ALWAYS" />
+                        <ComboBox fx:id="filterCategorieCombo" promptText="Filtrer par catégorie" onAction="#handleFilterByCategorie" />
+                        <Button text="Ajouter Produit" onAction="#handleAddProduit" style="-fx-background-color: #f39c12; -fx-text-fill: white;"/>
+                        <Button text="Actualiser" onAction="#loadProduits" />
+                    </HBox>
+
+                    <TableView fx:id="produitTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="prodIdCol" text="ID" prefWidth="40"/>
+                            <TableColumn fx:id="prodNomCol" text="Nom" prefWidth="120"/>
+                            <TableColumn fx:id="prodDescCol" text="Description" prefWidth="200"/>
+                            <TableColumn fx:id="prodPrixCol" text="Prix" prefWidth="80"/>
+                            <TableColumn fx:id="prodQuantiteCol" text="Quantité" prefWidth="80"/>
+                            <TableColumn fx:id="prodCategorieCol" text="Catégorie" prefWidth="120"/>
+                            <TableColumn fx:id="prodActionsCol" text="Actions" prefWidth="160"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </Tab>
+
+            <!-- Onglet Catégories -->
+            <Tab text="Catégories">
+                <VBox spacing="15" style="-fx-padding: 15;">
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Label text="Gestion des Catégories" styleClass="header-title" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+                        <Region HBox.hgrow="ALWAYS" />
+                        <TextField fx:id="categorieNomField" promptText="Nom de la catégorie" />
+                        <Button text="Ajouter Catégorie" onAction="#handleAddCategorie" style="-fx-background-color: #27ae60; -fx-text-fill: white;"/>
+                    </HBox>
+
+                    <TableView fx:id="categorieTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="catIdCol" text="ID" prefWidth="60"/>
+                            <TableColumn fx:id="catNomCol" text="Nom" prefWidth="150"/>
+                            <TableColumn fx:id="catDescCol" text="Description" prefWidth="250"/>
+                            <TableColumn fx:id="catActionsCol" text="Actions" prefWidth="200"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </Tab>
+        </tabs>
+    </TabPane>
+</VBox>
