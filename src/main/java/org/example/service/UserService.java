@@ -76,6 +76,27 @@ public class UserService {
         return 0;
     }
 
+    private static final String SELECT_BY_ID_SQL = """
+            SELECT id, username, email, password, bio, role, nom, prenom, telephone, datenaissance, created_at, image
+            FROM user
+            WHERE id = ?
+            LIMIT 1
+            """;
+
+    public Optional<User> findById(int id) {
+        try (PreparedStatement preparedStatement = connection.prepareStatement(SELECT_BY_ID_SQL)) {
+            preparedStatement.setInt(1, id);
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                if (resultSet.next()) {
+                    return Optional.of(mapUser(resultSet));
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Erreur lors de la recherche de l'utilisateur par ID : " + e.getMessage());
+        }
+        return Optional.empty();
+    }
+
     public List<User> getAllUsers() {
         List<User> users = new ArrayList<>();
 

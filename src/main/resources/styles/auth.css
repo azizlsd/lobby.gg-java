@@ -116,21 +116,34 @@
 }
 
 .input-field {
-    -fx-background-color: #faf5ff;
-    -fx-border-color: #e9d5ff;
+    -fx-background-color: #f8f5ff;
+    -fx-border-color: #d8c7ff;
     -fx-border-width: 1;
-    -fx-border-radius: 16;
-    -fx-background-radius: 16;
+    -fx-border-radius: 18;
+    -fx-background-radius: 18;
     -fx-padding: 14 16 14 16;
     -fx-font-size: 14px;
-    -fx-text-fill: #3b0764;
-    -fx-prompt-text-fill: #a78bfa;
+    -fx-text-fill: #241f42;
+    -fx-prompt-text-fill: #7f6dbb;
 }
 
 .input-field:focused {
-    -fx-border-color: #8b5cf6;
-    -fx-background-color: white;
-    -fx-effect: dropshadow(gaussian, rgba(139, 92, 246, 0.18), 12, 0.12, 0, 0);
+    -fx-border-color: #7c3aed;
+    -fx-background-color: #ffffff;
+    -fx-effect: dropshadow(gaussian, rgba(124, 58, 237, 0.18), 10, 0.08, 0, 0);
+}
+
+.text-area.input-field {
+    -fx-control-inner-background: #f8f5ff;
+    -fx-text-fill: #241f42;
+    -fx-highlight-fill: #c4b5fd;
+    -fx-highlight-text-fill: white;
+}
+
+.combo-box.input-field .list-cell,
+.date-picker.input-field .text-field {
+    -fx-background-color: transparent;
+    -fx-text-fill: #241f42;
 }
 
 .input-area {

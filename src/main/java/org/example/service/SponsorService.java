@@ -154,7 +154,7 @@ public class SponsorService {
 
     public List<Candidature> getAllCandidatures() {
         List<Candidature> candidatures = new ArrayList<>();
-        String sql = "SELECT c.*, o.title as offer_title, u.nom as user_name " +
+        String sql = "SELECT c.*, o.nom_societe as offer_title, u.nom as user_name " +
                      "FROM candidature c " +
                      "JOIN sponsor_offer o ON c.offer_id = o.id " +
                      "JOIN user u ON c.user_id = u.id ORDER BY c.applied_at DESC";
@@ -171,7 +171,7 @@ public class SponsorService {
 
     public List<Candidature> getCandidaturesBySponsor(int sponsorId) {
         List<Candidature> candidatures = new ArrayList<>();
-        String sql = "SELECT c.*, o.title as offer_title, u.nom as user_name " +
+        String sql = "SELECT c.*, o.nom_societe as offer_title, u.nom as user_name " +
                      "FROM candidature c " +
                      "JOIN sponsor_offer o ON c.offer_id = o.id " +
                      "JOIN user u ON c.user_id = u.id " +
@@ -191,7 +191,7 @@ public class SponsorService {
 
     public List<Candidature> getCandidaturesByUser(int userId) {
         List<Candidature> candidatures = new ArrayList<>();
-        String sql = "SELECT c.*, o.title as offer_title, u.nom as user_name " +
+        String sql = "SELECT c.*, o.nom_societe as offer_title, u.nom as user_name " +
                      "FROM candidature c " +
                      "JOIN sponsor_offer o ON c.offer_id = o.id " +
                      "JOIN user u ON c.user_id = u.id " +

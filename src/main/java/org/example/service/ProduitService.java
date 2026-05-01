@@ -139,6 +139,7 @@ public class ProduitService {
                             rs.getInt("stock"),
                             rs.getInt("category_id")
                     );
+                    p.setSellerId(rs.getInt("seller_id"));
                     p.setCategoryName(rs.getString("category_name"));
                     produits.add(p);
                 }
